@@ -207,7 +207,7 @@ export default function CallLogsPage() {
     if (v === "INTERESTED" || v === "HOT" || v === "COMPLETED" || v.includes("BOOKED")) {
       return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-200";
     }
-    if (v === "CALLBACK" || v === "WARM" || v === "RUNNING") {
+    if (v === "CALLBACK" || v === "WARM" || v === "RUNNING" || v === "INCOMPLETE") {
       return "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200";
     }
     if (v === "COLD" || v === "NO ANSWER") {

@@ -76,10 +76,27 @@ export interface ResponseLog {
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let token = "";
+  if (typeof window !== "undefined") {
+    try {
+      const authData = sessionStorage.getItem("callinggen-auth");
+      if (authData) {
+        token = JSON.parse(authData).token || "";
+      }
+    } catch (e) {
+      // Ignore parse errors
+    }
+  }
+  
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { "Authorization": `Bearer ${token}` } : {}),
+      ...(init?.headers || {}),
+    },
   });
+  
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`API ${init?.method ?? "GET"} ${path} → ${res.status}: ${text}`);

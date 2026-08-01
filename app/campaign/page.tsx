@@ -38,6 +38,7 @@ const getStatusBadge = (status: string) => {
     Draft: "neutral",
     Paused: "warning",
     Failed: "error",
+    Incomplete: "warning",
   };
   return <Badge variant={variantMap[status] || "neutral"}>{status}</Badge>;
 };
