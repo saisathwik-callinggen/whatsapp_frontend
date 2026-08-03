@@ -18,6 +18,9 @@ export interface CampaignCreatePayload {
   script: string;
   schedule_date: string;
   schedule_time: string;
+  selection_type?: "all" | "range";
+  start_row?: number;
+  end_row?: number;
   contacts: ApiContact[];
 }
 
@@ -76,25 +79,29 @@ export interface ResponseLog {
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let token = "";
+  // Read the auth token from session storage on every request
+  let token: string | null = null;
   if (typeof window !== "undefined") {
     try {
-      const authData = sessionStorage.getItem("callinggen-auth");
-      if (authData) {
-        token = JSON.parse(authData).token || "";
+      const stored = sessionStorage.getItem("callinggen-auth");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        token = parsed.token ?? null;
       }
-    } catch (e) {
-      // Ignore parse errors
-    }
+    } catch {}
   }
-  
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string> ?? {}),
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${BASE}${path}`, {
     ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { "Authorization": `Bearer ${token}` } : {}),
-      ...(init?.headers || {}),
-    },
+    headers,
   });
   
   if (!res.ok) {
