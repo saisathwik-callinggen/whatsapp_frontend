@@ -22,6 +22,7 @@ import {
   Zap,
   CreditCard,
   ArrowUpCircle,
+  MessageSquare,
 } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
@@ -35,6 +36,7 @@ const navItems = [
   { label: "Call Logs", icon: ClipboardList, href: "/call-logs" },
   { label: "Campaign", icon: Megaphone, href: "/campaign" },
   { label: "Report", icon: FileText, href: "/report" },
+  { label: "WhatsApp", icon: MessageSquare, href: "/settings/whatsapp" },
 ];
 
 export default function DashboardShell({
