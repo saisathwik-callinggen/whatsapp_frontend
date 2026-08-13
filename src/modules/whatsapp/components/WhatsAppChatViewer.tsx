@@ -65,7 +65,11 @@ export default function WhatsAppChatViewer({ instanceName }: { instanceName: str
         msgs = res;
       }
       
-      msgs = msgs.filter((m: any) => m.key?.remoteJid === chat.remoteJid);
+      const targetNumber = chat.remoteJid?.split('@')[0] || '';
+      msgs = msgs.filter((m: any) => {
+        const rJid = m.key?.remoteJid || '';
+        return rJid === chat.remoteJid || (targetNumber && rJid.includes(targetNumber));
+      });
       
       const sortedMsgs = msgs.sort((a: any, b: any) => {
         return (a.messageTimestamp || 0) - (b.messageTimestamp || 0);
@@ -104,11 +108,23 @@ export default function WhatsAppChatViewer({ instanceName }: { instanceName: str
   const getMessageText = (msg: any) => {
     const messageContent = msg.message;
     if (!messageContent) return '...';
+    if (typeof messageContent === 'string') return messageContent;
     if (messageContent.conversation) return messageContent.conversation;
-    if (messageContent.extendedTextMessage) return messageContent.extendedTextMessage.text;
-    if (messageContent.imageMessage) return '📷 Image';
-    if (messageContent.videoMessage) return '🎥 Video';
-    if (messageContent.audioMessage) return '🎵 Audio';
+    if (messageContent.extendedTextMessage?.text) return messageContent.extendedTextMessage.text;
+    if (messageContent.documentMessage) {
+      const fileName = messageContent.documentMessage.fileName || 'Document.pdf';
+      const caption = messageContent.documentMessage.caption || '';
+      return `📄 ${fileName}${caption ? `\n${caption}` : ''}`;
+    }
+    if (messageContent.documentWithCaptionMessage) {
+      const doc = messageContent.documentWithCaptionMessage.message?.documentMessage;
+      const fileName = doc?.fileName || 'Document.pdf';
+      const caption = doc?.caption || '';
+      return `📄 ${fileName}${caption ? `\n${caption}` : ''}`;
+    }
+    if (messageContent.imageMessage) return `📷 Image ${messageContent.imageMessage.caption || ''}`;
+    if (messageContent.videoMessage) return `🎥 Video ${messageContent.videoMessage.caption || ''}`;
+    if (messageContent.audioMessage) return '🎵 Audio Message';
     return '...';
   };
 
